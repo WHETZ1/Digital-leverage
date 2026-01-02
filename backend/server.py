@@ -374,6 +374,116 @@ async def get_stats():
         total_tax=total_tax
     )
 
+# Worker Assignment & Communication
+@api_router.post("/tasks/{task_id}/assign")
+async def assign_workers(task_id: str, assignment: WorkerAssignment):
+    """Assign workers to a task"""
+    task = await db.tasks.find_one({"id": task_id}, {"_id": 0})
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Update task with worker assignments
+    await db.tasks.update_one(
+        {"id": task_id},
+        {"$set": {"assigned_workers": assignment.worker_emails}}
+    )
+    
+    # Create notification records
+    for worker_email in assignment.worker_emails:
+        notification = {
+            "id": str(uuid.uuid4()),
+            "type": "task_assigned",
+            "task_id": task_id,
+            "recipient_email": worker_email,
+            "message": f"You've been assigned to: {task.get('name')}",
+            "notes": assignment.notes,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "read": False
+        }
+        await db.notifications.insert_one(notification)
+    
+    return {"message": f"Task assigned to {len(assignment.worker_emails)} workers"}
+
+@api_router.post("/tasks/{task_id}/share")
+async def share_with_client(task_id: str, share_data: ClientShare):
+    """Share task with client"""
+    task = await db.tasks.find_one({"id": task_id}, {"_id": 0})
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Update task with client assignment
+    await db.tasks.update_one(
+        {"id": task_id},
+        {"$set": {"shared_with_client": share_data.client_email}}
+    )
+    
+    # Create notification
+    notification = {
+        "id": str(uuid.uuid4()),
+        "type": "quote_shared",
+        "task_id": task_id,
+        "recipient_email": share_data.client_email,
+        "message": f"Quote shared for: {task.get('name')}",
+        "custom_message": share_data.message,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "read": False
+    }
+    await db.notifications.insert_one(notification)
+    
+    return {"message": "Task shared with client", "share_link": f"/client/view/{task_id}"}
+
+@api_router.post("/tasks/{task_id}/comments", response_model=Comment)
+async def add_task_comment(task_id: str, comment_data: CommentCreate, current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+    """Add comment to task"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    comment = Comment(
+        task_id=task_id,
+        user_email=current_user["email"],
+        user_name=current_user["full_name"],
+        content=comment_data.content
+    )
+    
+    doc = comment.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.comments.insert_one(doc)
+    return comment
+
+@api_router.get("/tasks/{task_id}/comments", response_model=List[Comment])
+async def get_task_comments(task_id: str):
+    """Get all comments for a task"""
+    comments = await db.comments.find({"task_id": task_id}, {"_id": 0}).to_list(1000)
+    
+    for comment in comments:
+        if isinstance(comment.get('created_at'), str):
+            comment['created_at'] = datetime.fromisoformat(comment['created_at'])
+    
+    return comments
+
+@api_router.get("/notifications")
+async def get_notifications(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+    """Get user notifications"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    notifications = await db.notifications.find(
+        {"recipient_email": current_user["email"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return notifications
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: str):
+    """Mark notification as read"""
+    await db.notifications.update_one(
+        {"id": notification_id},
+        {"$set": {"read": True}}
+    )
+    return {"message": "Notification marked as read"}
+
 # SWMS Endpoints
 @api_router.post("/swms", response_model=SWMS)
 async def create_swms(swms_input: SWMSCreate):
