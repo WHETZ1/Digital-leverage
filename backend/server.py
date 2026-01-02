@@ -440,7 +440,7 @@ async def share_with_client(task_id: str, share_data: ClientShare):
     return {"message": "Task shared with client", "share_link": f"/client/view/{task_id}"}
 
 @api_router.post("/tasks/{task_id}/comments", response_model=Comment)
-async def add_task_comment(task_id: str, comment_data: CommentCreate, current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+async def add_task_comment(task_id: str, comment_data: CommentCreate, current_user: dict = Depends(get_current_user)):
     """Add comment to task"""
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -470,7 +470,7 @@ async def get_task_comments(task_id: str):
     return comments
 
 @api_router.get("/notifications")
-async def get_notifications(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+async def get_notifications(current_user: dict = Depends(get_current_user)):
     """Get user notifications"""
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
