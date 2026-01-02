@@ -628,141 +628,143 @@ function App() {
                     + ADD ROW
                   </button>
                 </div>
-                <div className="bg-slate-900 rounded-[2.5rem] border border-slate-800 overflow-hidden shadow-2xl">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-black/50 border-b border-slate-800">
-                      <tr className="text-slate-500 uppercase font-black text-[10px] tracking-widest">
-                        <th className="px-6 py-4">Worker/Task</th>
-                        <th className="px-6 py-4">Trade/Role</th>
-                        <th className="px-6 py-4 text-right">Rate ($/h)</th>
-                        <th className="px-6 py-4 text-right">Hours</th>
-                        <th className="px-6 py-4 text-right">Materials ($)</th>
-                        <th className="px-6 py-4 text-right">Total ($)</th>
-                        <th className="px-6 py-4 text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800" data-testid="quickentry-table-body">
-                      {tasks.length === 0 ? (
-                        <tr>
-                          <td colSpan="7" className="text-center py-10 text-slate-700 uppercase font-bold">
-                            No entries. Click '+ ADD ROW' to begin.
-                          </td>
+                <div className="overflow-x-auto">
+                  <div className="bg-slate-900 rounded-[2.5rem] border border-slate-800 overflow-hidden shadow-2xl min-w-[800px]">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-black/50 border-b border-slate-800">
+                        <tr className="text-slate-500 uppercase font-black text-[10px] tracking-widest">
+                          <th className="px-6 py-4">Worker/Task</th>
+                          <th className="px-6 py-4">Trade/Role</th>
+                          <th className="px-6 py-4 text-right">Rate ($/h)</th>
+                          <th className="px-6 py-4 text-right">Hours</th>
+                          <th className="px-6 py-4 text-right">Materials ($)</th>
+                          <th className="px-6 py-4 text-right">Total ($)</th>
+                          <th className="px-6 py-4 text-center">Actions</th>
                         </tr>
-                      ) : (
-                        tasks.map((task, index) => {
-                          const roleRate = task.role === 'Apprentice' ? 30 : task.role === 'Master' ? 110 : 65;
-                          return (
-                            <tr key={task.id} className="hover:bg-slate-800/50 transition-colors">
-                              <td className="px-6 py-4">
-                                <input
-                                  type="text"
-                                  value={task.name}
-                                  onChange={(e) => {
-                                    const updated = [...tasks];
-                                    updated[index].name = e.target.value;
-                                    setTasks(updated);
-                                  }}
-                                  onBlur={() => task.isNew && saveNewTask(task, index)}
-                                  className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-full outline-none focus:border-emerald-500"
-                                  data-testid={`quickentry-name-${task.id}`}
-                                />
-                              </td>
-                              <td className="px-6 py-4">
-                                <select
-                                  value={task.role}
-                                  onChange={(e) => {
-                                    const updated = [...tasks];
-                                    updated[index].role = e.target.value;
-                                    setTasks(updated);
-                                  }}
-                                  onBlur={() => task.isNew && saveNewTask(task, index)}
-                                  className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-full outline-none focus:border-emerald-500"
-                                  data-testid={`quickentry-role-${task.id}`}
-                                >
-                                  <option value="Apprentice">Apprentice</option>
-                                  <option value="Tradesman">Tradesman</option>
-                                  <option value="Master">Master</option>
-                                </select>
-                              </td>
-                              <td className="px-6 py-4 text-right">
-                                <span className="text-sky-400 font-bold">${roleRate}</span>
-                              </td>
-                              <td className="px-6 py-4">
-                                <input
-                                  type="number"
-                                  value={task.hours}
-                                  onChange={(e) => {
-                                    const updated = [...tasks];
-                                    updated[index].hours = parseInt(e.target.value) || 0;
-                                    setTasks(updated);
-                                  }}
-                                  onBlur={() => task.isNew && saveNewTask(task, index)}
-                                  className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-20 text-right outline-none focus:border-emerald-500"
-                                  data-testid={`quickentry-hours-${task.id}`}
-                                />
-                              </td>
-                              <td className="px-6 py-4">
-                                <input
-                                  type="number"
-                                  value={task.materials}
-                                  onChange={(e) => {
-                                    const updated = [...tasks];
-                                    updated[index].materials = parseFloat(e.target.value) || 0;
-                                    setTasks(updated);
-                                  }}
-                                  onBlur={() => task.isNew && saveNewTask(task, index)}
-                                  className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-24 text-right outline-none focus:border-emerald-500"
-                                  data-testid={`quickentry-materials-${task.id}`}
-                                />
-                              </td>
-                              <td className="px-6 py-4 text-right">
-                                <span className="text-emerald-400 font-black">
-                                  ${task.total.toFixed(2)}
-                                </span>
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex gap-2 justify-center">
-                                  <button
-                                    onClick={async () => {
-                                      if (task.isNew) {
-                                        await saveNewTask(task, index);
-                                      } else {
-                                        await updateQuickEntry(task);
-                                      }
+                      </thead>
+                      <tbody className="divide-y divide-slate-800" data-testid="quickentry-table-body">
+                        {tasks.length === 0 ? (
+                          <tr>
+                            <td colSpan="7" className="text-center py-10 text-slate-700 uppercase font-bold">
+                              No entries. Click '+ ADD ROW' to begin.
+                            </td>
+                          </tr>
+                        ) : (
+                          tasks.map((task, index) => {
+                            const roleRate = task.role === 'Apprentice' ? 30 : task.role === 'Master' ? 110 : 65;
+                            return (
+                              <tr key={task.id} className="hover:bg-slate-800/50 transition-colors">
+                                <td className="px-6 py-4">
+                                  <input
+                                    type="text"
+                                    value={task.name}
+                                    onChange={(e) => {
+                                      const updated = [...tasks];
+                                      updated[index].name = e.target.value;
+                                      setTasks(updated);
                                     }}
-                                    className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                                    data-testid={`quickentry-update-${task.id}`}
+                                    onBlur={() => task.isNew && saveNewTask(task, index)}
+                                    className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-full outline-none focus:border-emerald-500"
+                                    data-testid={`quickentry-name-${task.id}`}
+                                  />
+                                </td>
+                                <td className="px-6 py-4">
+                                  <select
+                                    value={task.role}
+                                    onChange={(e) => {
+                                      const updated = [...tasks];
+                                      updated[index].role = e.target.value;
+                                      setTasks(updated);
+                                    }}
+                                    onBlur={() => task.isNew && saveNewTask(task, index)}
+                                    className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-full outline-none focus:border-emerald-500"
+                                    data-testid={`quickentry-role-${task.id}`}
                                   >
-                                    {task.isNew ? 'SAVE' : 'UPDATE'}
-                                  </button>
-                                  <button
-                                    onClick={() => deleteTask(task.id)}
-                                    className="bg-red-900/20 hover:bg-red-500 text-red-400 hover:text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                                    data-testid={`quickentry-delete-${task.id}`}
-                                  >
-                                    DEL
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                    <tfoot className="bg-black/70 border-t-2 border-emerald-500/30">
-                      <tr>
-                        <td colSpan="5" className="px-6 py-6 text-right">
-                          <span className="text-white font-black text-lg uppercase tracking-wider">Grand Total:</span>
-                        </td>
-                        <td className="px-6 py-6 text-right">
-                          <span className="text-emerald-400 font-black text-2xl" data-testid="quickentry-grand-total">
-                            ${stats.total_gross.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                          </span>
-                        </td>
-                        <td></td>
-                      </tr>
-                    </tfoot>
-                  </table>
+                                    <option value="Apprentice">Apprentice</option>
+                                    <option value="Tradesman">Tradesman</option>
+                                    <option value="Master">Master</option>
+                                  </select>
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                  <span className="text-sky-400 font-bold">${roleRate}</span>
+                                </td>
+                                <td className="px-6 py-4">
+                                  <input
+                                    type="number"
+                                    value={task.hours}
+                                    onChange={(e) => {
+                                      const updated = [...tasks];
+                                      updated[index].hours = parseInt(e.target.value) || 0;
+                                      setTasks(updated);
+                                    }}
+                                    onBlur={() => task.isNew && saveNewTask(task, index)}
+                                    className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-20 text-right outline-none focus:border-emerald-500"
+                                    data-testid={`quickentry-hours-${task.id}`}
+                                  />
+                                </td>
+                                <td className="px-6 py-4">
+                                  <input
+                                    type="number"
+                                    value={task.materials}
+                                    onChange={(e) => {
+                                      const updated = [...tasks];
+                                      updated[index].materials = parseFloat(e.target.value) || 0;
+                                      setTasks(updated);
+                                    }}
+                                    onBlur={() => task.isNew && saveNewTask(task, index)}
+                                    className="bg-transparent border border-slate-700 rounded-lg px-3 py-1.5 text-white text-sm w-24 text-right outline-none focus:border-emerald-500"
+                                    data-testid={`quickentry-materials-${task.id}`}
+                                  />
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                  <span className="text-emerald-400 font-black">
+                                    ${task.total.toFixed(2)}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-4">
+                                  <div className="flex gap-2 justify-center">
+                                    <button
+                                      onClick={async () => {
+                                        if (task.isNew) {
+                                          await saveNewTask(task, index);
+                                        } else {
+                                          await updateQuickEntry(task);
+                                        }
+                                      }}
+                                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+                                      data-testid={`quickentry-update-${task.id}`}
+                                    >
+                                      {task.isNew ? 'SAVE' : 'UPDATE'}
+                                    </button>
+                                    <button
+                                      onClick={() => deleteTask(task.id)}
+                                      className="bg-red-900/20 hover:bg-red-500 text-red-400 hover:text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+                                      data-testid={`quickentry-delete-${task.id}`}
+                                    >
+                                      DEL
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                      <tfoot className="bg-black/70 border-t-2 border-emerald-500/30">
+                        <tr>
+                          <td colSpan="5" className="px-6 py-6 text-right">
+                            <span className="text-white font-black text-lg uppercase tracking-wider">Grand Total:</span>
+                          </td>
+                          <td className="px-6 py-6 text-right">
+                            <span className="text-emerald-400 font-black text-2xl" data-testid="quickentry-grand-total">
+                              ${stats.total_gross.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            </span>
+                          </td>
+                          <td></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}
