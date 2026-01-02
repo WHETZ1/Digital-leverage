@@ -283,6 +283,15 @@ function App() {
                 BOARD
               </button>
               <button 
+                onClick={() => setActiveTab('quickentry')}
+                className={`tab-btn px-8 py-3 rounded-xl font-black text-xs tracking-widest ${
+                  activeTab === 'quickentry' ? 'bg-emerald-600 text-white' : 'text-emerald-500 hover:bg-emerald-900/20'
+                }`}
+                data-testid="quickentry-tab-button"
+              >
+                ⚡ QUICK ENTRY
+              </button>
+              <button 
                 onClick={() => setActiveTab('finance')}
                 className={`tab-btn px-8 py-3 rounded-xl font-black text-xs tracking-widest ${
                   activeTab === 'finance' ? 'bg-sky-600 text-white' : 'text-slate-500 hover:bg-slate-800'
