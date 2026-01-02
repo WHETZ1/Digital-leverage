@@ -14,6 +14,28 @@ function App() {
   const [showModal, setShowModal] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   
+  // SWMS State
+  const [swmsList, setSwmsList] = useState([]);
+  const [showSWMSModal, setShowSWMSModal] = useState(false);
+  const [swmsForm, setSwmsForm] = useState({
+    project_name: '',
+    site_address: '',
+    date: new Date().toISOString().split('T')[0],
+    company_name: 'Digital Leverage',
+    supervisor: '',
+    workers: [''],
+    work_description: '',
+    high_risk_activities: [''],
+    hazards: [{
+      hazard: '',
+      risk_level: 'Medium',
+      control_measures: [''],
+      ppe_required: ['']
+    }],
+    emergency_contacts: '000 (Emergency)',
+    first_aid_location: ''
+  });
+  
   const [formData, setFormData] = useState({
     name: '',
     materials: 0,
