@@ -133,12 +133,15 @@ async def update_task(task_id: str, task_update: TaskUpdate):
     
     update_data = task_update.model_dump(exclude_unset=True)
     
+    # Check if hours were manually provided
+    manual_hours = 'hours' in update_data and update_data['hours'] is not None
+    
     # Merge with existing data
     for key, value in update_data.items():
         existing_task[key] = value
     
     # Recalculate values
-    existing_task = calculate_task_values(existing_task)
+    existing_task = calculate_task_values(existing_task, manual_hours=manual_hours)
     
     await db.tasks.update_one({"id": task_id}, {"$set": existing_task})
     
