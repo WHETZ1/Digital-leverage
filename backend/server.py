@@ -125,6 +125,53 @@ class TaskUpdate(BaseModel):
     complexity: Optional[str] = None
     role: Optional[str] = None
     hours: Optional[int] = None  # Allow manual hours override
+    assigned_workers: Optional[List[str]] = None  # NEW: Worker assignments
+    assigned_to: Optional[str] = None  # NEW: Client assignment
+
+# User Management Models
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: str
+    company_name: str
+    role: str = "admin"  # admin, supervisor, worker, client
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserResponse(BaseModel):
+    email: str
+    full_name: str
+    company_name: str
+    role: str
+    is_active: bool
+    created_at: datetime
+
+# Job Assignment Models
+class WorkerAssignment(BaseModel):
+    task_id: str
+    worker_emails: List[str]
+    notes: Optional[str] = None
+
+class ClientShare(BaseModel):
+    task_id: str
+    client_email: str
+    message: Optional[str] = None
+
+# Comment/Communication Models
+class Comment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    task_id: Optional[str] = None
+    swms_id: Optional[str] = None
+    user_email: str
+    user_name: str
+    content: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CommentCreate(BaseModel):
+    content: str
 
 class Stats(BaseModel):
     total_gross: float
