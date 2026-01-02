@@ -1,34 +1,81 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+body { 
+  font-family: 'Outfit', sans-serif; 
+  background: #020617;
+  color: #f8fafc;
+  overflow-x: hidden;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.tab-content { 
+  display: none; 
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.tab-content.active { 
+  display: block; 
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
 }
 
-.App-link {
-    color: #61dafb;
+@keyframes fadeIn { 
+  from { opacity: 0; transform: translateY(10px); } 
+  to { opacity: 1; transform: translateY(0); } 
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.status-Draft { 
+  border-left: 6px solid #64748b;
+}
+
+.status-Active { 
+  border-left: 6px solid #3b82f6;
+}
+
+.status-Completed { 
+  border-left: 6px solid #10b981;
+}
+
+.status-Paid { 
+  border-left: 6px solid #f59e0b;
+  opacity: 0.8;
+}
+
+.encrypted { 
+  filter: blur(25px) grayscale(1); 
+  pointer-events: none;
+  transition: all 0.6s ease; 
+}
+
+.custom-scrollbar::-webkit-scrollbar { 
+  width: 5px; 
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb { 
+  background: #1e293b;
+  border-radius: 10px; 
+}
+
+@media print {
+  .no-print { 
+    display: none !important;
+  }
+  body { 
+    background: white !important;
+    color: black !important;
+    overflow: visible !important;
+  }
+  .bg-slate-900, .bg-slate-800 { 
+    background: white !important;
+    border: 1px solid #eee !important;
+  }
+  .text-white, .text-emerald-400, .text-sky-400, .text-slate-400, .text-amber-400 { 
+    color: black !important;
+  }
+  table { 
+    width: 100% !important;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  th, td { 
+    border: 1px solid #ddd !important;
+    padding: 12px !important;
+    color: black !important;
+    text-align: left;
+  }
 }
