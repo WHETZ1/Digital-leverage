@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { getTemplatesList, getTemplate } from '@/data/swmsTemplates';
 
 const SWMSModal = ({ 
   showSWMSModal, 
@@ -23,7 +24,32 @@ const SWMSModal = ({
   updatePPE,
   removePPE
 }) => {
+  const [showTemplates, setShowTemplates] = useState(true);
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const templates = getTemplatesList();
+
   if (!showSWMSModal) return null;
+
+  const loadTemplate = (templateId) => {
+    const template = getTemplate(templateId);
+    if (template) {
+      setSwmsForm({
+        ...swmsForm,
+        work_description: template.work_description,
+        high_risk_activities: template.high_risk_activities,
+        hazards: template.hazards,
+        emergency_contacts: template.emergency_contacts,
+        first_aid_location: template.first_aid_location
+      });
+      setSelectedTemplate(templateId);
+      setShowTemplates(false);
+    }
+  };
+
+  const startFromScratch = () => {
+    setShowTemplates(false);
+    setSelectedTemplate(null);
+  };
 
   return (
     <div className="fixed inset-0 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 z-[200] overflow-y-auto">
