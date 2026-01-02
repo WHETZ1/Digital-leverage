@@ -41,6 +41,56 @@ class Task(BaseModel):
     total: float = 0.0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# SWMS Models
+class Hazard(BaseModel):
+    hazard: str
+    risk_level: str  # Low, Medium, High, Extreme
+    control_measures: List[str]
+    ppe_required: List[str]
+
+class SWMS(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    project_name: str
+    site_address: str
+    date: str
+    company_name: str = "Digital Leverage"
+    supervisor: str
+    workers: List[str] = []
+    work_description: str
+    high_risk_activities: List[str] = []
+    hazards: List[Hazard] = []
+    emergency_contacts: str = "000 (Emergency)"
+    first_aid_location: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SWMSCreate(BaseModel):
+    project_name: str
+    site_address: str
+    date: str
+    company_name: str = "Digital Leverage"
+    supervisor: str
+    workers: List[str] = []
+    work_description: str
+    high_risk_activities: List[str] = []
+    hazards: List[Hazard] = []
+    emergency_contacts: str = "000 (Emergency)"
+    first_aid_location: str
+
+class SWMSUpdate(BaseModel):
+    project_name: Optional[str] = None
+    site_address: Optional[str] = None
+    date: Optional[str] = None
+    company_name: Optional[str] = None
+    supervisor: Optional[str] = None
+    workers: Optional[List[str]] = None
+    work_description: Optional[str] = None
+    high_risk_activities: Optional[List[str]] = None
+    hazards: Optional[List[Hazard]] = None
+    emergency_contacts: Optional[str] = None
+    first_aid_location: Optional[str] = None
+
 class TaskCreate(BaseModel):
     name: str
     materials: float = 0.0
