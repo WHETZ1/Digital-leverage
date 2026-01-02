@@ -62,6 +62,12 @@ function MainApp({ user, logout, getAuthHeader }) {
     emergency_contacts: '000 (Emergency)',
     first_aid_location: ''
   });
+
+  // Team/Communication State
+  const [showTeamModal, setShowTeamModal] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
+  const [showComments, setShowComments] = useState(false);
+  const [commentTaskId, setCommentTaskId] = useState(null);
   
   const [formData, setFormData] = useState({
     name: '',
