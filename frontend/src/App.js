@@ -767,6 +767,14 @@ function App() {
               </div>
             )}
 
+            {activeTab === 'swms' && (
+              <SWMSTab 
+                swmsList={swmsList}
+                deleteSWMS={deleteSWMS}
+                setShowSWMSModal={setShowSWMSModal}
+              />
+            )}
+
             {activeTab === 'finance' && (
               <div className="tab-content active">
                 <div className="bg-slate-900 rounded-[2.5rem] border border-slate-800 overflow-hidden shadow-2xl">
