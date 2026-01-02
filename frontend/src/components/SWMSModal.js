@@ -54,12 +54,79 @@ const SWMSModal = ({
   return (
     <div className="fixed inset-0 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 z-[200] overflow-y-auto">
       <div className="bg-slate-900 border border-slate-800 rounded-[2.5rem] w-full max-w-4xl p-10 shadow-2xl my-8">
-        <h2 className="text-3xl font-black text-white mb-2 italic uppercase underline decoration-orange-500 tracking-tighter">
-          Create SWMS Document
-        </h2>
-        <p className="text-slate-500 text-sm mb-8">Safe Work Method Statement Generator</p>
+        
+        {showTemplates ? (
+          // Template Selection Screen
+          <>
+            <h2 className="text-3xl font-black text-white mb-2 italic uppercase underline decoration-orange-500 tracking-tighter">
+              Choose SWMS Template
+            </h2>
+            <p className="text-slate-500 text-sm mb-8">Select a pre-filled template or start from scratch</p>
 
-        <div className="space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar pr-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {templates.map((template) => (
+                <button
+                  key={template.id}
+                  onClick={() => loadTemplate(template.id)}
+                  className="bg-slate-800 hover:bg-orange-600 border border-slate-700 hover:border-orange-500 p-6 rounded-2xl text-left transition-all group"
+                  data-testid={`template-${template.id}`}
+                >
+                  <div className="text-4xl mb-3">{template.icon}</div>
+                  <h3 className="text-white font-bold text-lg mb-2 group-hover:text-white">{template.name}</h3>
+                  <p className="text-slate-400 text-sm group-hover:text-slate-200">{template.description}</p>
+                  <div className="mt-4 text-orange-400 text-xs font-bold uppercase group-hover:text-white">
+                    Load Template →
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="border-t border-slate-800 pt-6">
+              <button
+                onClick={startFromScratch}
+                className="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 p-4 rounded-xl text-white font-bold transition-all"
+                data-testid="start-from-scratch"
+              >
+                📝 Start from Scratch (Blank Template)
+              </button>
+            </div>
+
+            <div className="flex gap-4 pt-6 mt-6 border-t border-slate-800">
+              <button 
+                onClick={() => { setShowSWMSModal(false); resetSWMSForm(); setShowTemplates(true); }}
+                className="flex-1 bg-slate-800 text-slate-400 font-black py-5 rounded-2xl uppercase"
+                data-testid="swms-cancel-button"
+              >
+                Cancel
+              </button>
+            </div>
+          </>
+        ) : (
+          // SWMS Form (existing form code)
+          <>
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h2 className="text-3xl font-black text-white mb-2 italic uppercase underline decoration-orange-500 tracking-tighter">
+                  Create SWMS Document
+                </h2>
+                <p className="text-slate-500 text-sm">Safe Work Method Statement Generator</p>
+                {selectedTemplate && (
+                  <div className="mt-2 inline-block">
+                    <span className="bg-orange-500/20 text-orange-400 px-3 py-1 rounded-full text-xs font-bold">
+                      Using {templates.find(t => t.id === selectedTemplate)?.name} Template
+                    </span>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => { setShowTemplates(true); setSelectedTemplate(null); }}
+                className="bg-slate-800 hover:bg-slate-700 text-slate-400 px-4 py-2 rounded-xl text-xs font-bold"
+              >
+                ← Change Template
+              </button>
+            </div>
+
+            <div className="space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar pr-4">
           
           {/* Project Details */}
           <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700">
