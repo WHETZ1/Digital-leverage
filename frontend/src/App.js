@@ -449,7 +449,18 @@ function MainApp({ user, logout, getAuthHeader }) {
                 className="bg-transparent border-none text-xs font-black text-white outline-none w-32 md:w-48 uppercase tracking-widest"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* User Info */}
+              <div className="bg-slate-800 border border-slate-700 px-4 py-2 rounded-xl flex items-center gap-2">
+                <div className="w-8 h-8 bg-sky-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                  {user.full_name.charAt(0)}
+                </div>
+                <div className="hidden md:block">
+                  <div className="text-white text-xs font-bold">{user.full_name}</div>
+                  <div className="text-slate-500 text-[10px] uppercase">{user.role}</div>
+                </div>
+              </div>
+              
               <button 
                 onClick={toggleLock}
                 className={`${isLocked ? 'bg-red-600' : 'bg-amber-600 hover:bg-amber-500'} text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black transition-all`}
@@ -472,11 +483,11 @@ function MainApp({ user, logout, getAuthHeader }) {
                 🖨️
               </button>
               <button 
-                onClick={clearAll}
+                onClick={logout}
                 className="bg-red-900/20 text-red-400 hover:bg-red-500 hover:text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black transition-all"
-                data-testid="wipe-button"
+                data-testid="logout-button"
               >
-                WIPE
+                LOGOUT
               </button>
             </div>
           </div>
