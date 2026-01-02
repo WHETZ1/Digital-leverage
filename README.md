@@ -10,6 +10,16 @@ A sophisticated project estimation and management tool built with React, FastAPI
 - Click status pills to cycle through workflow stages
 - Quick delete functionality for each task
 
+### ⚡ Quick Entry Table
+- **NEW FEATURE**: Spreadsheet-like interface for rapid data entry
+- Inline editing of worker/task name, role, hours, and materials
+- Real-time rate display based on selected role
+- Automatic total calculation as you type
+- Add rows instantly with "+ ADD ROW" button
+- Update or delete entries with one click
+- Grand total display at the bottom
+- Perfect for on-site estimating and quick quotes
+
 ### 💰 Finance Dashboard
 - Comprehensive financial overview table
 - Real-time calculations for labor, materials, and tax
