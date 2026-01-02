@@ -279,7 +279,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.get("/auth/me", response_model=UserResponse)
-async def get_current_user_info(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     """Get current user info"""
     if not current_user:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -294,7 +294,7 @@ async def get_current_user_info(current_user: dict = Depends(lambda token=Depend
     )
 
 @api_router.get("/users", response_model=List[UserResponse])
-async def list_users(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+async def list_users(current_user: dict = Depends(get_current_user)):
     """List all users (admin/supervisor only)"""
     if current_user:
         check_permission(current_user, "supervisor")
