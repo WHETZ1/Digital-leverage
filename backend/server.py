@@ -290,6 +290,211 @@ async def delete_swms(swms_id: str):
         raise HTTPException(status_code=404, detail="SWMS not found")
     return {"message": "SWMS deleted successfully"}
 
+# PDF Generation for SWMS
+def generate_swms_pdf(swms: dict) -> BytesIO:
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
+    story = []
+    styles = getSampleStyleSheet()
+    
+    # Custom styles
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#ff6600'),
+        spaceAfter=30,
+        alignment=TA_CENTER,
+        fontName='Helvetica-Bold'
+    )
+    
+    heading_style = ParagraphStyle(
+        'CustomHeading',
+        parent=styles['Heading2'],
+        fontSize=14,
+        textColor=colors.HexColor('#ff6600'),
+        spaceAfter=12,
+        spaceBefore=12,
+        fontName='Helvetica-Bold'
+    )
+    
+    # Title
+    story.append(Paragraph("SAFE WORK METHOD STATEMENT", title_style))
+    story.append(Spacer(1, 10*mm))
+    
+    # Project Details Table
+    project_data = [
+        ['Project Name:', swms.get('project_name', 'N/A')],
+        ['Site Address:', swms.get('site_address', 'N/A')],
+        ['Date:', swms.get('date', 'N/A')],
+        ['Company:', swms.get('company_name', 'Digital Leverage')],
+        ['Supervisor:', swms.get('supervisor', 'N/A')],
+    ]
+    
+    project_table = Table(project_data, colWidths=[60*mm, 120*mm])
+    project_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    story.append(project_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Workers
+    story.append(Paragraph("Workers on Site", heading_style))
+    workers = swms.get('workers', [])
+    if workers:
+        workers_text = ', '.join([w for w in workers if w])
+        story.append(Paragraph(workers_text, styles['Normal']))
+    else:
+        story.append(Paragraph('No workers listed', styles['Normal']))
+    story.append(Spacer(1, 6*mm))
+    
+    # Work Description
+    story.append(Paragraph("Work Description", heading_style))
+    story.append(Paragraph(swms.get('work_description', 'N/A'), styles['Normal']))
+    story.append(Spacer(1, 6*mm))
+    
+    # High Risk Activities
+    story.append(Paragraph("High Risk Activities", heading_style))
+    activities = swms.get('high_risk_activities', [])
+    if activities:
+        for activity in activities:
+            if activity:
+                story.append(Paragraph(f"• {activity}", styles['Normal']))
+    else:
+        story.append(Paragraph('No high-risk activities listed', styles['Normal']))
+    story.append(Spacer(1, 8*mm))
+    
+    # Hazard Assessment
+    story.append(Paragraph("Hazard Identification & Risk Assessment", heading_style))
+    hazards = swms.get('hazards', [])
+    
+    if hazards:
+        for idx, hazard in enumerate(hazards, 1):
+            # Hazard header
+            hazard_title = f"Hazard #{idx}: {hazard.get('hazard', 'N/A')}"
+            story.append(Paragraph(hazard_title, styles['Heading3']))
+            
+            # Risk level with color
+            risk_level = hazard.get('risk_level', 'Medium')
+            risk_colors = {
+                'Low': colors.green,
+                'Medium': colors.orange,
+                'High': colors.red,
+                'Extreme': colors.darkred
+            }
+            risk_color = risk_colors.get(risk_level, colors.orange)
+            
+            risk_data = [['Risk Level:', risk_level]]
+            risk_table = Table(risk_data, colWidths=[40*mm, 50*mm])
+            risk_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, 0), colors.HexColor('#f0f0f0')),
+                ('BACKGROUND', (1, 0), (1, 0), risk_color),
+                ('TEXTCOLOR', (1, 0), (1, 0), colors.white),
+                ('FONTNAME', (0, 0), (0, 0), 'Helvetica-Bold'),
+                ('FONTNAME', (1, 0), (1, 0), 'Helvetica-Bold'),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ]))
+            story.append(risk_table)
+            story.append(Spacer(1, 4*mm))
+            
+            # Control Measures
+            story.append(Paragraph("<b>Control Measures:</b>", styles['Normal']))
+            controls = hazard.get('control_measures', [])
+            if controls:
+                for control in controls:
+                    if control:
+                        story.append(Paragraph(f"  ✓ {control}", styles['Normal']))
+            else:
+                story.append(Paragraph('  No control measures listed', styles['Normal']))
+            story.append(Spacer(1, 3*mm))
+            
+            # PPE Required
+            story.append(Paragraph("<b>PPE Required:</b>", styles['Normal']))
+            ppe_list = hazard.get('ppe_required', [])
+            if ppe_list:
+                for ppe in ppe_list:
+                    if ppe:
+                        story.append(Paragraph(f"  • {ppe}", styles['Normal']))
+            else:
+                story.append(Paragraph('  No PPE specified', styles['Normal']))
+            
+            story.append(Spacer(1, 6*mm))
+    else:
+        story.append(Paragraph('No hazards identified', styles['Normal']))
+    
+    # Emergency Information
+    story.append(PageBreak())
+    story.append(Paragraph("Emergency Information", heading_style))
+    
+    emergency_data = [
+        ['Emergency Contacts:', swms.get('emergency_contacts', '000 (Emergency)')],
+        ['First Aid Location:', swms.get('first_aid_location', 'N/A')],
+    ]
+    
+    emergency_table = Table(emergency_data, colWidths=[60*mm, 120*mm])
+    emergency_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#ffcccc')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('GRID', (0, 0), (-1, -1), 2, colors.red),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    
+    story.append(emergency_table)
+    story.append(Spacer(1, 10*mm))
+    
+    # Footer
+    story.append(Spacer(1, 20*mm))
+    footer_text = f"Generated by Digital Leverage | {datetime.now().strftime('%d/%m/%Y %H:%M')}"
+    story.append(Paragraph(footer_text, styles['Normal']))
+    
+    # Build PDF
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
+
+@api_router.get("/swms/{swms_id}/pdf")
+async def download_swms_pdf(swms_id: str):
+    swms = await db.swms.find_one({"id": swms_id}, {"_id": 0})
+    if not swms:
+        raise HTTPException(status_code=404, detail="SWMS not found")
+    
+    # Generate PDF
+    pdf_buffer = generate_swms_pdf(swms)
+    
+    # Create filename
+    project_name = swms.get('project_name', 'SWMS').replace(' ', '_')
+    filename = f"SWMS_{project_name}_{swms_id[:8]}.pdf"
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
 # Include the router in the main app
 app.include_router(api_router)
 
