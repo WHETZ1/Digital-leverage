@@ -80,14 +80,19 @@ def get_hours_by_complexity(complexity: str) -> int:
     }
     return hours_map.get(complexity, 5)
 
-def calculate_task_values(task_data: dict) -> dict:
-    hours = get_hours_by_complexity(task_data.get("complexity", "Medium"))
+def calculate_task_values(task_data: dict, manual_hours: bool = False) -> dict:
+    # Use manual hours if provided, otherwise calculate from complexity
+    if not manual_hours or 'hours' not in task_data or task_data['hours'] is None:
+        hours = get_hours_by_complexity(task_data.get("complexity", "Medium"))
+        task_data["hours"] = hours
+    else:
+        hours = task_data["hours"]
+    
     rate = get_hourly_rate(task_data.get("role", "Tradesman"))
     net = hours * rate
     materials = task_data.get("materials", 0.0)
     total = (net + materials) * 1.1  # 10% GST
     
-    task_data["hours"] = hours
     task_data["net"] = net
     task_data["total"] = total
     return task_data
