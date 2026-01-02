@@ -184,6 +184,50 @@ function App() {
 
   const [aiResponse, setAiResponse] = useState('Standby for data analysis. Analysis reflects 2025 labor market trends.');
 
+  const saveNewTask = async (task, index) => {
+    if (!task.name.trim()) {
+      alert('Task name is required.');
+      return;
+    }
+    
+    try {
+      // Remove the temporary task from state
+      const updated = tasks.filter((_, i) => i !== index);
+      setTasks(updated);
+      
+      // Create the task via API
+      await axios.post(`${API}/tasks`, {
+        name: task.name,
+        materials: task.materials,
+        status: task.status,
+        complexity: task.complexity,
+        role: task.role
+      });
+      
+      // Refresh data
+      await fetchTasks();
+      await fetchStats();
+    } catch (error) {
+      console.error('Error saving task:', error);
+      alert('Failed to save task. Please try again.');
+    }
+  };
+
+  const updateQuickEntry = async (task) => {
+    try {
+      await axios.put(`${API}/tasks/${task.id}`, {
+        name: task.name,
+        materials: task.materials,
+        role: task.role
+      });
+      await fetchTasks();
+      await fetchStats();
+    } catch (error) {
+      console.error('Error updating task:', error);
+      alert('Failed to update task. Please try again.');
+    }
+  };
+
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
