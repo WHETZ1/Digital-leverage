@@ -220,6 +220,89 @@ def calculate_task_values(task_data: dict, manual_hours: bool = False) -> dict:
 async def root():
     return {"message": "Smart Estimator OMNI API - Ready"}
 
+# Authentication Routes
+@api_router.post("/auth/register", response_model=UserResponse)
+async def register(user_data: UserCreate):
+    """Register new user"""
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user_data.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    hashed_password = get_password_hash(user_data.password)
+    user_dict = {
+        "email": user_data.email,
+        "full_name": user_data.full_name,
+        "company_name": user_data.company_name,
+        "role": user_data.role,
+        "hashed_password": hashed_password,
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.users.insert_one(user_dict)
+    
+    return UserResponse(
+        email=user_dict["email"],
+        full_name=user_dict["full_name"],
+        company_name=user_dict["company_name"],
+        role=user_dict["role"],
+        is_active=user_dict["is_active"],
+        created_at=datetime.fromisoformat(user_dict["created_at"])
+    )
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    """Login user"""
+    user = await db.users.find_one({"email": form_data.username})
+    if not user or not verify_password(form_data.password, user["hashed_password"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user["email"], "role": user["role"]},
+        expires_delta=access_token_expires
+    )
+    
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_current_user_info(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+    """Get current user info"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    return UserResponse(
+        email=current_user["email"],
+        full_name=current_user["full_name"],
+        company_name=current_user["company_name"],
+        role=current_user["role"],
+        is_active=current_user["is_active"],
+        created_at=datetime.fromisoformat(current_user["created_at"]) if isinstance(current_user["created_at"], str) else current_user["created_at"]
+    )
+
+@api_router.get("/users", response_model=List[UserResponse])
+async def list_users(current_user: dict = Depends(lambda token=Depends(oauth2_scheme): get_current_user(token, db))):
+    """List all users (admin/supervisor only)"""
+    if current_user:
+        check_permission(current_user, "supervisor")
+    
+    users = await db.users.find({}, {"_id": 0, "hashed_password": 0}).to_list(1000)
+    
+    return [UserResponse(
+        email=u["email"],
+        full_name=u["full_name"],
+        company_name=u["company_name"],
+        role=u["role"],
+        is_active=u["is_active"],
+        created_at=datetime.fromisoformat(u["created_at"]) if isinstance(u["created_at"], str) else u["created_at"]
+    ) for u in users]
+
 @api_router.post("/tasks", response_model=Task)
 async def create_task(task_input: TaskCreate):
     task_dict = task_input.model_dump()
