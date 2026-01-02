@@ -1,6 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
 from fastapi.responses import StreamingResponse
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -22,13 +22,16 @@ from auth import (
     get_password_hash, 
     verify_password, 
     create_access_token, 
-    get_current_user,
+    get_current_user as auth_get_current_user,
     check_permission,
     Token,
     User,
     UserInDB,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
+
+# OAuth2 scheme for token
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
 
 
 ROOT_DIR = Path(__file__).parent
