@@ -459,27 +459,27 @@ function App() {
                 Omni-Build 4.1 • Enterprise Resource Planning
               </p>
             </div>
-            <div className="grid grid-cols-4 gap-1 bg-slate-900/50 p-1 rounded-3xl border border-slate-800">
-              <div className="px-6 py-4 text-center">
-                <div className="text-xl font-bold text-emerald-400" data-testid="stat-gross">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-1 bg-slate-900/50 p-1 rounded-3xl border border-slate-800 w-full md:w-auto">
+              <div className="px-4 md:px-6 py-4 text-center">
+                <div className="text-lg md:text-xl font-bold text-emerald-400" data-testid="stat-gross">
                   ${stats.total_gross.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </div>
                 <div className="text-[9px] uppercase font-bold text-slate-500">Total</div>
               </div>
-              <div className="px-6 py-4 text-center border-x border-slate-800">
-                <div className="text-xl font-bold text-sky-400" data-testid="stat-hours">
+              <div className="px-4 md:px-6 py-4 text-center border-l md:border-x border-slate-800">
+                <div className="text-lg md:text-xl font-bold text-sky-400" data-testid="stat-hours">
                   {stats.total_hours}h
                 </div>
                 <div className="text-[9px] uppercase font-bold text-slate-500">Hours</div>
               </div>
-              <div className="px-6 py-4 text-center border-r border-slate-800">
-                <div className="text-xl font-bold text-amber-400" data-testid="stat-materials">
+              <div className="px-4 md:px-6 py-4 text-center border-l md:border-r border-slate-800">
+                <div className="text-lg md:text-xl font-bold text-amber-400" data-testid="stat-materials">
                   ${stats.total_materials.toLocaleString()}
                 </div>
                 <div className="text-[9px] uppercase font-bold text-slate-500">Materials</div>
               </div>
-              <div className="px-6 py-4 text-center">
-                <div className="text-xl font-bold text-slate-300" data-testid="stat-tax">
+              <div className="px-4 md:px-6 py-4 text-center border-l border-slate-800">
+                <div className="text-lg md:text-xl font-bold text-slate-300" data-testid="stat-tax">
                   ${stats.total_tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                 </div>
                 <div className="text-[9px] uppercase font-bold text-slate-500">GST (10%)</div>
