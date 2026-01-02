@@ -218,7 +218,8 @@ function App() {
       await axios.put(`${API}/tasks/${task.id}`, {
         name: task.name,
         materials: task.materials,
-        role: task.role
+        role: task.role,
+        hours: task.hours  // Include hours for manual override
       });
       await fetchTasks();
       await fetchStats();
