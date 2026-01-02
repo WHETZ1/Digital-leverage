@@ -3,11 +3,36 @@ import '@/App.css';
 import axios from 'axios';
 import SWMSTab from '@/components/SWMSTab';
 import SWMSModal from '@/components/SWMSModal';
+import TeamModal from '@/components/TeamModal';
+import CommentsPanel from '@/components/CommentsPanel';
+import AuthPage from '@/components/AuthPage';
+import { useAuth } from '@/contexts/AuthContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 function App() {
+  const { user, loading: authLoading, logout, getAuthHeader } = useAuth();
+  
+  // Show loading while checking auth
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-white text-2xl font-bold">Loading...</div>
+      </div>
+    );
+  }
+
+  // Show auth page if not logged in
+  if (!user) {
+    return <AuthPage />;
+  }
+
+  // Main app for authenticated users
+  return <MainApp user={user} logout={logout} getAuthHeader={getAuthHeader} />;
+}
+
+function MainApp({ user, logout, getAuthHeader }) {
   const [tasks, setTasks] = useState([]);
   const [stats, setStats] = useState({ total_gross: 0, total_hours: 0, total_materials: 0, total_tax: 0 });
   const [activeTab, setActiveTab] = useState('tasks');
