@@ -415,34 +415,34 @@ function App() {
                 placeholder="CLIENT / PROJECT NAME" 
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                className="bg-transparent border-none text-xs font-black text-white outline-none w-48 uppercase tracking-widest"
+                className="bg-transparent border-none text-xs font-black text-white outline-none w-32 md:w-48 uppercase tracking-widest"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button 
                 onClick={toggleLock}
-                className={`${isLocked ? 'bg-red-600' : 'bg-amber-600 hover:bg-amber-500'} text-white px-5 py-2.5 rounded-xl text-xs font-black transition-all`}
+                className={`${isLocked ? 'bg-red-600' : 'bg-amber-600 hover:bg-amber-500'} text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black transition-all`}
                 data-testid="lock-button"
               >
-                {isLocked ? '🔒 LOCKED' : '🔓 PIN LOCK'}
+                {isLocked ? '🔒' : '🔓'}
               </button>
               <button 
                 onClick={exportToCSV}
-                className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-xs font-black border border-slate-700"
+                className="bg-slate-800 hover:bg-slate-700 text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black border border-slate-700"
                 data-testid="export-csv-button"
               >
-                📊 EXPORT
+                📊
               </button>
               <button 
                 onClick={() => window.print()}
-                className="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-xs font-black border border-slate-700"
+                className="bg-slate-800 hover:bg-slate-700 text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black border border-slate-700"
                 data-testid="print-button"
               >
-                🖨️ PDF
+                🖨️
               </button>
               <button 
                 onClick={clearAll}
-                className="bg-red-900/20 text-red-400 hover:bg-red-500 hover:text-white px-5 py-2.5 rounded-xl text-xs font-black transition-all"
+                className="bg-red-900/20 text-red-400 hover:bg-red-500 hover:text-white px-3 md:px-5 py-2.5 rounded-xl text-xs font-black transition-all"
                 data-testid="wipe-button"
               >
                 WIPE
