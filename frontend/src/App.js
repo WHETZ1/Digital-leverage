@@ -964,6 +964,30 @@ function App() {
           </div>
         </div>
       )}
+
+      <SWMSModal 
+        showSWMSModal={showSWMSModal}
+        swmsForm={swmsForm}
+        setSwmsForm={setSwmsForm}
+        createSWMS={createSWMS}
+        setShowSWMSModal={setShowSWMSModal}
+        resetSWMSForm={resetSWMSForm}
+        addWorker={addWorker}
+        removeWorker={removeWorker}
+        updateWorker={updateWorker}
+        addHighRiskActivity={addHighRiskActivity}
+        removeHighRiskActivity={removeHighRiskActivity}
+        updateHighRiskActivity={updateHighRiskActivity}
+        addHazard={addHazard}
+        removeHazard={removeHazard}
+        updateHazard={updateHazard}
+        addControlMeasure={addControlMeasure}
+        updateControlMeasure={updateControlMeasure}
+        removeControlMeasure={removeControlMeasure}
+        addPPE={addPPE}
+        updatePPE={updatePPE}
+        removePPE={removePPE}
+      />
     </div>
   );
 }
