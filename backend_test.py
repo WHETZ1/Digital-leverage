@@ -473,15 +473,32 @@ def main():
     
     # Run all tests
     tests = [
+        # Basic API tests
         tester.test_health_check,
+        
+        # Task CRUD tests
         tester.test_create_task_low_complexity,
         tester.test_create_task_medium_complexity,
         tester.test_create_task_high_complexity,
         tester.test_get_all_tasks,
         tester.test_update_task_status,
+        tester.test_manual_hours_override,
         tester.test_get_statistics,
+        
+        # SWMS CRUD tests
+        tester.test_create_swms,
+        tester.test_get_all_swms,
+        tester.test_get_swms_by_id,
+        tester.test_update_swms,
+        tester.test_swms_pdf_endpoint,
+        
+        # Error handling tests
+        tester.test_invalid_task_operations,
+        tester.test_invalid_swms_operations,
+        
+        # Cleanup tests
         tester.test_delete_task,
-        tester.test_invalid_task_operations
+        tester.test_delete_swms
     ]
     
     for test in tests:
