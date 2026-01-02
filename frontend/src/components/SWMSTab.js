@@ -100,10 +100,7 @@ const SWMSTab = ({ swmsList, deleteSWMS, setShowSWMSModal }) => {
 
               <div className="mt-6 pt-4 border-t border-slate-800">
                 <button 
-                  onClick={() => {
-                    const url = `${process.env.REACT_APP_BACKEND_URL}/api/swms/${swms.id}/pdf`;
-                    window.open(url, '_blank');
-                  }}
+                  onClick={() => downloadPDF(swms.id, swms.project_name)}
                   className="w-full bg-slate-800 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all"
                 >
                   📄 DOWNLOAD PDF
