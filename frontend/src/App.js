@@ -261,6 +261,143 @@ function App() {
     }
   };
 
+  // SWMS Functions
+  const createSWMS = async () => {
+    if (!swmsForm.project_name.trim() || !swmsForm.site_address.trim()) {
+      alert('Project name and site address are required.');
+      return;
+    }
+    try {
+      await axios.post(`${API}/swms`, swmsForm);
+      await fetchSWMS();
+      setShowSWMSModal(false);
+      resetSWMSForm();
+    } catch (error) {
+      console.error('Error creating SWMS:', error);
+      alert('Failed to create SWMS. Please try again.');
+    }
+  };
+
+  const deleteSWMS = async (swmsId) => {
+    if (!window.confirm('Are you sure you want to delete this SWMS?')) return;
+    try {
+      await axios.delete(`${API}/swms/${swmsId}`);
+      await fetchSWMS();
+    } catch (error) {
+      console.error('Error deleting SWMS:', error);
+    }
+  };
+
+  const resetSWMSForm = () => {
+    setSwmsForm({
+      project_name: '',
+      site_address: '',
+      date: new Date().toISOString().split('T')[0],
+      company_name: 'Digital Leverage',
+      supervisor: '',
+      workers: [''],
+      work_description: '',
+      high_risk_activities: [''],
+      hazards: [{
+        hazard: '',
+        risk_level: 'Medium',
+        control_measures: [''],
+        ppe_required: ['']
+      }],
+      emergency_contacts: '000 (Emergency)',
+      first_aid_location: ''
+    });
+  };
+
+  const addWorker = () => {
+    setSwmsForm({...swmsForm, workers: [...swmsForm.workers, '']});
+  };
+
+  const removeWorker = (index) => {
+    const updated = swmsForm.workers.filter((_, i) => i !== index);
+    setSwmsForm({...swmsForm, workers: updated});
+  };
+
+  const updateWorker = (index, value) => {
+    const updated = [...swmsForm.workers];
+    updated[index] = value;
+    setSwmsForm({...swmsForm, workers: updated});
+  };
+
+  const addHighRiskActivity = () => {
+    setSwmsForm({...swmsForm, high_risk_activities: [...swmsForm.high_risk_activities, '']});
+  };
+
+  const removeHighRiskActivity = (index) => {
+    const updated = swmsForm.high_risk_activities.filter((_, i) => i !== index);
+    setSwmsForm({...swmsForm, high_risk_activities: updated});
+  };
+
+  const updateHighRiskActivity = (index, value) => {
+    const updated = [...swmsForm.high_risk_activities];
+    updated[index] = value;
+    setSwmsForm({...swmsForm, high_risk_activities: updated});
+  };
+
+  const addHazard = () => {
+    setSwmsForm({
+      ...swmsForm,
+      hazards: [...swmsForm.hazards, {
+        hazard: '',
+        risk_level: 'Medium',
+        control_measures: [''],
+        ppe_required: ['']
+      }]
+    });
+  };
+
+  const removeHazard = (index) => {
+    const updated = swmsForm.hazards.filter((_, i) => i !== index);
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const updateHazard = (index, field, value) => {
+    const updated = [...swmsForm.hazards];
+    updated[index][field] = value;
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const addControlMeasure = (hazardIndex) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].control_measures.push('');
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const updateControlMeasure = (hazardIndex, measureIndex, value) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].control_measures[measureIndex] = value;
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const removeControlMeasure = (hazardIndex, measureIndex) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].control_measures = updated[hazardIndex].control_measures.filter((_, i) => i !== measureIndex);
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const addPPE = (hazardIndex) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].ppe_required.push('');
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const updatePPE = (hazardIndex, ppeIndex, value) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].ppe_required[ppeIndex] = value;
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
+  const removePPE = (hazardIndex, ppeIndex) => {
+    const updated = [...swmsForm.hazards];
+    updated[hazardIndex].ppe_required = updated[hazardIndex].ppe_required.filter((_, i) => i !== ppeIndex);
+    setSwmsForm({...swmsForm, hazards: updated});
+  };
+
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
