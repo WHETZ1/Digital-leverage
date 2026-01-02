@@ -48,6 +48,10 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Helper function to get current user with db access
+async def get_current_user(token: str = Depends(oauth2_scheme)):
+    return await auth_get_current_user(token, db)
+
 
 # Define Models for Smart Estimator
 class Task(BaseModel):
