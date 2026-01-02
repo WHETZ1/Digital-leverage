@@ -1044,7 +1044,7 @@ function MainApp({ user, logout, getAuthHeader }) {
         removeWorker={removeWorker}
         updateWorker={updateWorker}
         addHighRiskActivity={addHighRiskActivity}
-        removeHighRiskActivity={removeHighRiskActivity}
+        removeHighRiskActivity=  {removeHighRiskActivity}
         updateHighRiskActivity={updateHighRiskActivity}
         addHazard={addHazard}
         removeHazard={removeHazard}
@@ -1056,6 +1056,31 @@ function MainApp({ user, logout, getAuthHeader }) {
         updatePPE={updatePPE}
         removePPE={removePPE}
       />
+
+      {/* Team Modal */}
+      {showTeamModal && selectedTask && (
+        <TeamModal
+          task={selectedTask}
+          onClose={() => {
+            setShowTeamModal(false);
+            setSelectedTask(null);
+          }}
+          onSuccess={() => {
+            fetchTasks();
+          }}
+        />
+      )}
+
+      {/* Comments Panel */}
+      {showComments && commentTaskId && (
+        <CommentsPanel
+          taskId={commentTaskId}
+          onClose={() => {
+            setShowComments(false);
+            setCommentTaskId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
