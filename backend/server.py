@@ -54,6 +54,7 @@ class TaskUpdate(BaseModel):
     status: Optional[str] = None
     complexity: Optional[str] = None
     role: Optional[str] = None
+    hours: Optional[int] = None  # Allow manual hours override
 
 class Stats(BaseModel):
     total_gross: float
