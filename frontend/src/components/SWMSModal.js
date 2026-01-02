@@ -403,13 +403,15 @@ const SWMSModal = ({
             Generate SWMS
           </button>
           <button 
-            onClick={() => { setShowSWMSModal(false); resetSWMSForm(); }}
+            onClick={() => { setShowSWMSModal(false); resetSWMSForm(); setShowTemplates(true); }}
             className="flex-1 bg-slate-800 text-slate-400 font-black py-5 rounded-2xl uppercase"
             data-testid="swms-cancel-button"
           >
             Cancel
           </button>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
