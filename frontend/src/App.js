@@ -49,9 +49,19 @@ function App() {
   useEffect(() => {
     fetchTasks();
     fetchStats();
+    fetchSWMS();
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const fetchSWMS = async () => {
+    try {
+      const response = await axios.get(`${API}/swms`);
+      setSwmsList(response.data);
+    } catch (error) {
+      console.error('Error fetching SWMS:', error);
+    }
+  };
 
   const fetchTasks = async () => {
     try {
