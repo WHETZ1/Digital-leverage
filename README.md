@@ -149,7 +149,7 @@ sudo supervisorctl status
 
 ## Usage
 
-### Creating a Job
+### Creating a Job (Standard Method)
 1. Click "+ CREATE JOB" button
 2. Fill in:
    - Task title
@@ -158,6 +158,27 @@ sudo supervisorctl status
    - Complexity level
    - Role/Skill level
 3. Click "Save Job"
+
+### Quick Entry Table (NEW - Fast Data Entry)
+1. Navigate to "⚡ QUICK ENTRY" tab
+2. Click "+ ADD ROW" to create a new entry
+3. Edit directly in the table:
+   - **Worker/Task**: Type the job name
+   - **Trade/Role**: Select from dropdown (Apprentice/Tradesman/Master)
+   - **Rate**: Auto-displays based on role selection
+   - **Hours**: Enter custom hours (overrides complexity defaults)
+   - **Materials**: Enter materials cost
+   - **Total**: Automatically calculated
+4. Click "SAVE" for new rows or "UPDATE" to save changes
+5. Click "DEL" to remove an entry
+6. View **Grand Total** at the bottom of the table
+
+**Quick Entry Benefits:**
+- ⚡ Faster than modal forms for multiple entries
+- 📝 Inline editing without popup dialogs
+- 🔢 Real-time calculations as you type
+- 📊 Spreadsheet-like familiar interface
+- 🎯 Perfect for estimating on-site or creating quick quotes
 
 ### Managing Jobs
 - **Change Status**: Click the status pill on any card to cycle through Draft → Active → Completed → Paid
