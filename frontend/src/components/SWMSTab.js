@@ -1,6 +1,32 @@
 import React from 'react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const SWMSTab = ({ swmsList, deleteSWMS, setShowSWMSModal }) => {
+  
+  const downloadPDF = async (swmsId, projectName) => {
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/swms/${swmsId}/pdf`, {
+        responseType: 'blob'
+      });
+      
+      // Create a blob URL and trigger download
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `SWMS_${projectName.replace(/[^a-zA-Z0-9]/g, '_')}_${swmsId.substring(0, 8)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      alert('Failed to download PDF. Please try again.');
+    }
+  };
+
   return (
     <div className="tab-content active">
       <div className="flex justify-between items-center mb-8">
