@@ -224,6 +224,64 @@ async def get_stats():
         total_tax=total_tax
     )
 
+# SWMS Endpoints
+@api_router.post("/swms", response_model=SWMS)
+async def create_swms(swms_input: SWMSCreate):
+    swms_dict = swms_input.model_dump()
+    swms_obj = SWMS(**swms_dict)
+    
+    doc = swms_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.swms.insert_one(doc)
+    return swms_obj
+
+@api_router.get("/swms", response_model=List[SWMS])
+async def get_all_swms():
+    swms_list = await db.swms.find({}, {"_id": 0}).to_list(1000)
+    
+    for swms in swms_list:
+        if isinstance(swms.get('created_at'), str):
+            swms['created_at'] = datetime.fromisoformat(swms['created_at'])
+    
+    return swms_list
+
+@api_router.get("/swms/{swms_id}", response_model=SWMS)
+async def get_swms(swms_id: str):
+    swms = await db.swms.find_one({"id": swms_id}, {"_id": 0})
+    if not swms:
+        raise HTTPException(status_code=404, detail="SWMS not found")
+    
+    if isinstance(swms.get('created_at'), str):
+        swms['created_at'] = datetime.fromisoformat(swms['created_at'])
+    
+    return SWMS(**swms)
+
+@api_router.put("/swms/{swms_id}", response_model=SWMS)
+async def update_swms(swms_id: str, swms_update: SWMSUpdate):
+    existing_swms = await db.swms.find_one({"id": swms_id}, {"_id": 0})
+    if not existing_swms:
+        raise HTTPException(status_code=404, detail="SWMS not found")
+    
+    update_data = swms_update.model_dump(exclude_unset=True)
+    
+    for key, value in update_data.items():
+        existing_swms[key] = value
+    
+    await db.swms.update_one({"id": swms_id}, {"$set": existing_swms})
+    
+    if isinstance(existing_swms.get('created_at'), str):
+        existing_swms['created_at'] = datetime.fromisoformat(existing_swms['created_at'])
+    
+    return SWMS(**existing_swms)
+
+@api_router.delete("/swms/{swms_id}")
+async def delete_swms(swms_id: str):
+    result = await db.swms.delete_one({"id": swms_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="SWMS not found")
+    return {"message": "SWMS deleted successfully"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
