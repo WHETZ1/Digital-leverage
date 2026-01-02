@@ -636,6 +636,30 @@ function MainApp({ user, logout, getAuthHeader }) {
                         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
                           {task.role} • {task.hours}h • ${task.materials} Mats
                         </p>
+                        
+                        {/* Team Actions */}
+                        <div className="mt-4 pt-4 border-t border-slate-800 flex gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedTask(task);
+                              setShowTeamModal(true);
+                            }}
+                            className="flex-1 bg-slate-800 hover:bg-emerald-600 text-slate-400 hover:text-white px-3 py-2 rounded-lg text-xs font-bold transition-all"
+                          >
+                            👷 TEAM
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCommentTaskId(task.id);
+                              setShowComments(true);
+                            }}
+                            className="flex-1 bg-slate-800 hover:bg-sky-600 text-slate-400 hover:text-white px-3 py-2 rounded-lg text-xs font-bold transition-all"
+                          >
+                            💬 CHAT
+                          </button>
+                        </div>
                       </div>
                     ))
                   )}
